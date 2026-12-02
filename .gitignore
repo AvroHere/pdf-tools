@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+ENV/
+
+# Caches & Logs
+.pytest_cache/
+.web_cache/
+*.log
+logs/*
+!logs/.gitkeep
+
+# Output generated files
+output/*
+!output/.gitkeep
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.tmp
+*.bak
+.env
+
+# Packaged release archives & PyInstaller builds
+pdf_tools_pro.zip
+build/
+dist/
+*.spec
+*.exe
