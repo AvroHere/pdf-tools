@@ -1,0 +1,55 @@
+name: Build and Release Windows EXE
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies and PyInstaller
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+
+      - name: Run automated tests
+        run: python -m pytest tests/ -v
+
+      - name: Build PDFToolkitPro.exe
+        run: pyinstaller --noconfirm --onefile --console --name "PDFToolkitPro" --paths src --add-data "src/static;static" --collect-submodules rich._unicode_data main.py
+
+      - name: Verify built executable exists
+        run: |
+          if (-not (Test-Path "dist\PDFToolkitPro.exe")) {
+            throw "Build failed: dist\PDFToolkitPro.exe not found"
+          }
+          Get-Item "dist\PDFToolkitPro.exe" | Select-Object Name, Length
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PDFToolkitPro-windows
+          path: dist/PDFToolkitPro.exe
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/PDFToolkitPro.exe
+          name: PDF Toolkit Pro ${{ github.ref_name }}
+          generate_release_notes: true
